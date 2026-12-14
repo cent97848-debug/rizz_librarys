@@ -89,6 +89,7 @@ footer{margin-top:40px;font:700 12px var(--mono);display:inline-block;background
 .pv-g label{display:grid;grid-template-columns:74px 1fr 40px;gap:8px;align-items:center;font:700 11px var(--mono);margin:4px 0}
 .pv-g input[type=range]{width:100%;min-width:0;accent-color:var(--ink)}
 .pv-g output{text-align:right}
+.pv-view canvas.area{touch-action:none;cursor:move}
 .pv-note{font-size:12px;color:var(--muted);margin:6px 0 0}
 [hidden]{display:none!important}
 @media (max-width:760px){.pv{grid-template-columns:minmax(0,1fr)}.pv-view{position:static}.pv-view canvas{max-height:60vh}}
@@ -122,6 +123,11 @@ footer{margin-top:40px;font:700 12px var(--mono);display:inline-block;background
             <div class="pv-g"><b>BACKGROUND</b><div class="pv-row" id="pvTabs"></div></div>
             <div class="pv-g"><div class="pv-row" id="pvSwatches"></div>
               <div id="pvBlurBox" hidden><label>Blur<input type="range" id="pvBlur" min="0.01" max="0.08" step="0.005" value="0.04"><output></output></label></div></div>
+            <div class="pv-g"><b>ZOOM</b>
+              <div class="pv-row"><button type="button" class="pv-o" id="pvZoom" aria-pressed="false">Zoom</button><button type="button" class="pv-o" id="pvArea" aria-pressed="false">Atur area</button></div>
+              <label>Skala<input type="range" id="pvScale" min="1.2" max="3" step="0.1" value="2"><output></output></label>
+              <p class="pv-note" id="pvZoomNote" hidden>Geser atau ketuk pratinjau untuk pindah area. Cubit atau scroll untuk ubah skala.</p>
+            </div>
             <div class="pv-g"><b>BINGKAI</b>
               <label>Jarak<input type="range" id="pvPad" min="0" max="0.25" step="0.005" value="0.08"><output></output></label>
               <label>Sudut<input type="range" id="pvCorner" min="0" max="0.1" step="0.002" value="0.03"><output></output></label>
@@ -135,8 +141,8 @@ footer{margin-top:40px;font:700 12px var(--mono);display:inline-block;background
 
       <div>
         <h2>Fitur</h2>
-        <p class="lede">LayKit adalah perekam layar Android yang sekaligus editor video. Rekam layar HP dengan suara, lalu potong, beri zoom otomatis, ganti background, tambah caption, dan export jadi MP4.</p>
-        <div class="chips"><span class="chip">Android APK</span><span class="chip">Perekam + Editor</span><span class="chip">Auto-zoom</span><span class="chip">Caption otomatis</span></div>
+        <p class="lede">LayKit adalah perekam layar Android yang sekaligus editor video. Rekam layar HP dengan suara, lalu potong, beri zoom manual, ganti background, tambah caption, dan export jadi MP4.</p>
+        <div class="chips"><span class="chip">Android APK</span><span class="chip">Perekam + Editor</span><span class="chip">Zoom manual</span><span class="chip">Caption otomatis</span></div>
         <div class="panel">
           <b class="fh">REKAM</b>
           <ul class="feat">
@@ -149,7 +155,7 @@ footer{margin-top:40px;font:700 12px var(--mono);display:inline-block;background
           <b class="fh">EDIT</b>
           <ul class="feat">
             <li><i>✓</i><div><b>Potong (trim)</b><span>Timeline dengan thumbnail dan playhead di tengah.</span></div></li>
-            <li><i>✓</i><div><b>Auto-zoom dari ketukan</b><span>Zoom mengikuti tempat kamu mengetuk, atau atur area zoom sendiri.</span></div></li>
+            <li><i>✓</i><div><b>Zoom manual</b><span>Tambah zoom di timeline, lalu atur sendiri area dan skalanya.</span></div></li>
             <li><i>✓</i><div><b>Keyframe dan kurva zoom</b><span>Gerak kamera halus dengan preset kurva animasi.</span></div></li>
             <li><i>✓</i><div><b>Kamera 3D dan kursor</b><span>Bingkai miring ala perspektif, plus kursor dan riak ketukan.</span></div></li>
             <li><i>✓</i><div><b>Background</b><span>Gradient, warna, wallpaper, 18 foto bawaan, foto galeri, atau blur.</span></div></li>
@@ -198,6 +204,36 @@ var TABS=['Gradient','Warna','Wallpaper','Foto','Blur'];
 var st={ratio:2,src:0,tab:0,pick:[0,0,0,1]};
 var playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,last=0,visible=true,raf=0;
 var ownImg=null,ownImgUrl='',ownVidUrl='';
+// Zoom manual, rumus sama dengan ZoomModel di aplikasi: fx,fy = titik sorot relatif kartu video
+var zm={fx:.5,fy:.5,on:false,edit:false,from:0,to:0,a:1},geo=null;
+function spring(q){var k=7*q;return (1-(1+k)*Math.exp(-k))/(1-8*Math.exp(-7))}
+function zScale(){return Number($('pvScale').value)}
+function zPower(){return zm.from+(zm.to-zm.from)*spring(zm.a)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+// yang diperbesar hanya kartu video (beserta sudut dan bayangan), background tetap
+function camera(W,H,g){
+  var p=zm.edit?0:zPower(),S=zScale(),fx=g.l+g.w*zm.fx,fy=g.t+g.h*zm.fy;
+  var k=Math.pow(S,p),tx=clamp(W/2-S*fx,W*(1-S),0),ty=clamp(H/2-S*fy,H*(1-S),0);
+  return {s:k,x:fx+(S*fx+tx-fx)*p-k*fx,y:fy+(S*fy+ty-fy)*p-k*fy};
+}
+function zWindow(){
+  var W=cv.width,H=cv.height,S=zScale(),w=W/S,h=H/S;
+  var cx=clamp(geo.l+geo.w*zm.fx,w/2,W-w/2),cy=clamp(geo.t+geo.h*zm.fy,h/2,H-h/2);
+  return {cx:cx,cy:cy,l:cx-w/2,t:cy-h/2,w:w,h:h};
+}
+function zPlace(px,py){
+  var W=cv.width,H=cv.height,S=zScale();
+  zm.fx=(clamp(px,W/(2*S),W-W/(2*S))-geo.l)/geo.w;
+  zm.fy=(clamp(py,H/(2*S),H-H/(2*S))-geo.t)/geo.h;
+}
+function zOverlay(){
+  var W=cv.width,H=cv.height,z=zWindow(),u=W/(cv.clientWidth||W),i;
+  x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.rect(0,0,W,H);x.rect(z.l,z.t,z.w,z.h);x.fill('evenodd');
+  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=u;x.beginPath();
+  for(i=1;i<3;i++){x.moveTo(z.l+z.w*i/3,z.t);x.lineTo(z.l+z.w*i/3,z.t+z.h);x.moveTo(z.l,z.t+z.h*i/3);x.lineTo(z.l+z.w,z.t+z.h*i/3)}
+  x.stroke();x.strokeStyle='#fff';x.lineWidth=2*u;x.strokeRect(z.l,z.t,z.w,z.h);
+  x.fillStyle='#fff';[[z.cx,z.cy,3],[z.l,z.t,4],[z.l+z.w,z.t,4],[z.l,z.t+z.h,4],[z.l+z.w,z.t+z.h,4]].forEach(function(d){x.beginPath();x.arc(d[0],d[1],d[2]*u,0,7);x.fill()});
+}
 var vid=document.createElement('video');vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload='auto';
 var small=document.createElement('canvas'),sx=small.getContext('2d');
 
@@ -276,20 +312,29 @@ function draw(){
   var W=cv.width,H=cv.height,s=Math.min(W,H),pad=s*Number($('pvPad').value),va=videoAspect();
   x.imageSmoothingQuality='high';background(W,H);
   var aw=W-2*pad,ah=H-2*pad,w=aw/ah>va?ah*va:aw,h=w/va,l=(W-w)/2,tp=(H-h)/2,r=s*Number($('pvCorner').value),sh=Number($('pvShadow').value);
+  geo={l:l,t:tp,w:w,h:h};
+  var c=camera(W,H,geo);
+  x.save();x.translate(c.x,c.y);x.scale(c.s,c.s);
   if(sh>0){
-    var b=(.02+.03*sh)*s;x.save();x.shadowColor='rgba(0,0,0,'+Math.min(1,sh*1.1)+')';x.shadowBlur=b*1.4;x.shadowOffsetY=b*.6;
+    var b=(.02+.03*sh)*s*c.s;x.save();x.shadowColor='rgba(0,0,0,'+Math.min(1,sh*1.1)+')';x.shadowBlur=b*1.4;x.shadowOffsetY=b*.6;
     box(x,l,tp,w,h,r,'#000');x.restore();
   }
   x.save();rr(x,l,tp,w,h,r);x.clip();content(x,l,tp,w,h);x.restore();
+  x.restore();
+  if(zm.edit)zOverlay();
 }
 function loop(now){
-  raf=0;if(!playing||!visible)return;
-  t+=Math.min(.1,last?(now-last)/1000:0);last=now;draw();raf=requestAnimationFrame(loop);
+  raf=0;if(!visible||(!playing&&zm.a>=1))return;
+  var dt=Math.max(0,Math.min(.1,last?(now-last)/1000:0));last=now;
+  if(playing)t+=dt;
+  if(zm.a<1)zm.a=Math.min(1,zm.a+dt*1000/(600+550*Math.log(zScale())));
+  draw();
+  if(playing||zm.a<1)raf=requestAnimationFrame(loop);
 }
 function sync(){
   $('pvPlay').textContent=playing?'Jeda':'Putar';
   if(st.src&&playing&&visible){var p=vid.play();if(p)p.catch(function(){})}else vid.pause();
-  if(playing&&visible&&!raf){last=0;raf=requestAnimationFrame(loop)}
+  if((playing||zm.a<1)&&visible&&!raf){last=0;raf=requestAnimationFrame(loop)}
   draw();
 }
 function button(parent,cls,label,on,fn){
@@ -332,6 +377,54 @@ vid.onerror=function(){if(!vid.getAttribute('src'))return;st.src=0;vid.removeAtt
   el.oninput=function(){out.textContent=Math.round((el.value-el.min)/(el.max-el.min)*100)+'%';draw()};
   out.textContent=Math.round((el.value-el.min)/(el.max-el.min)*100)+'%';
 });
+function zSet(on){zm.from=zPower();zm.on=on;zm.to=on?1:0;zm.a=0}
+function zSync(){
+  $('pvZoom').setAttribute('aria-pressed',zm.on);
+  $('pvArea').setAttribute('aria-pressed',zm.edit);
+  $('pvArea').textContent=zm.edit?'Selesai':'Atur area';
+  $('pvZoomNote').hidden=!zm.edit;
+  cv.classList.toggle('area',zm.edit);
+  sync();
+}
+function zLabel(){$('pvScale').nextElementSibling.textContent=zScale().toFixed(1)+'×'}
+function zResize(v){$('pvScale').value=clamp(v,1.2,3);zLabel();draw()}
+$('pvZoom').onclick=function(){
+  if(zm.edit){zm.edit=false;zm.on=false;zm.from=zm.to=0;zm.a=1}
+  zSet(!zm.on);zSync();
+};
+$('pvArea').onclick=function(){
+  zm.edit=!zm.edit;
+  // selama atur area kartu tampil tanpa zoom; selesai = langsung zoom ke area itu
+  zm.from=zm.to=0;zm.a=1;zm.on=false;
+  if(!zm.edit)zSet(true);
+  zSync();
+};
+$('pvScale').oninput=function(){zLabel();draw()};
+zLabel();
+var pts=new Map(),drag=null;
+function point(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left-cv.clientLeft)*cv.width/cv.clientWidth,y:(e.clientY-r.top-cv.clientTop)*cv.height/cv.clientHeight}}
+function gap(){var a=Array.from(pts.values());return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}
+cv.onpointerdown=function(e){
+  if(!zm.edit)return;
+  cv.setPointerCapture(e.pointerId);var p=point(e);pts.set(e.pointerId,p);
+  if(pts.size===1){var z=zWindow();drag={x:p.x,y:p.y,cx:z.cx,cy:z.cy,moved:false,d:0}}
+  else if(pts.size===2&&drag){drag.moved=true;drag.d=gap();drag.scale=zScale()}
+};
+cv.onpointermove=function(e){
+  if(!zm.edit||!pts.has(e.pointerId)||!drag)return;
+  var p=point(e);pts.set(e.pointerId,p);
+  if(pts.size>1){if(drag.d>0)zResize(drag.scale*gap()/drag.d);return}
+  if(drag.d)return;
+  var dx=p.x-drag.x,dy=p.y-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<8)return;
+  drag.moved=true;zPlace(drag.cx+dx,drag.cy+dy);draw();
+};
+cv.onpointerup=cv.onpointercancel=function(e){
+  if(!pts.delete(e.pointerId)||pts.size)return;
+  if(zm.edit&&drag&&!drag.moved&&e.type==='pointerup'){var p=point(e);zPlace(p.x,p.y);draw()}
+  drag=null;
+};
+cv.addEventListener('wheel',function(e){if(!zm.edit)return;e.preventDefault();zResize(zScale()+(e.deltaY<0?.1:-.1))},{passive:false});
 $('pvPlay').onclick=function(){playing=!playing;sync()};
 if('IntersectionObserver' in window)new IntersectionObserver(function(e){visible=e[e.length-1].isIntersecting;sync()}).observe(cv);
 if(document.fonts)document.fonts.ready.then(draw);
