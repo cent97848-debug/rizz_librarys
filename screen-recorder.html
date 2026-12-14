@@ -209,13 +209,20 @@ var GRAD=[['#1E3A8A','#7C3AED'],['#F97316','#DB2777'],['#059669','#0E7490'],['#0
 var SOLID=['#FFFFFF','#000000','#0F172A','#1E293B','#EF4444','#F97316','#EAB308','#22C55E','#06B6D4','#3B82F6','#8B5CF6','#EC4899'];
 var MESH=[['#0B1026','#22D3AE','#7C3AED'],['#2B1055','#FB7185','#FBBF24'],['#03045E','#0096C7','#90E0EF'],['#111827','#F472B6','#38BDF8'],['#052E16','#16A34A','#A3E635'],['#FDE68A','#F9A8D4','#A5B4FC']];
 var RATIO=[['Asli',0],['16:9',16/9],['9:16',9/16],['1:1',1],['4:5',4/5]];
-var TABS=['Gradient','Warna','Wallpaper','Gambar','Blur'];
-var st={ratio:2,src:0,tab:0,pick:[0,0,0,0]};
+var TABS=['Gradient','Warna','Wallpaper','Foto','Blur'];
+var st={ratio:2,src:0,tab:0,pick:[0,0,0,1]};
 var playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,last=0,visible=true,raf=0;
 var ownImg=null,ownImgUrl='',ownVidUrl='';
 var vid=document.createElement('video');vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload='auto';
 var small=document.createElement('canvas'),sx=small.getContext('2d');
 
+var photos={};
+function photo(n){
+  if(n===0)return ownImg;
+  var im=photos[n];
+  if(!im){im=photos[n]=new Image();im.onload=draw;im.src='wallpapers/wallpaper'+n+'.jpg'}
+  return im.naturalWidth?im:null;
+}
 function vidReady(){return st.src>0&&vid.readyState>=2&&vid.videoWidth>0}
 function videoAspect(){return st.src&&vid.videoWidth?vid.videoWidth/vid.videoHeight:9/16}
 function size(){
@@ -268,7 +275,7 @@ function background(W,H){
     var m=MESH[i],r=Math.max(W,H)*.95;x.fillStyle=m[0];x.fillRect(0,0,W,H);
     [[.15,m[1]],[.85,m[2]]].forEach(function(o){g=x.createRadialGradient(W*o[0],H*o[0],0,W*o[0],H*o[0],r);g.addColorStop(0,o[1]);g.addColorStop(1,o[1]+'00');x.fillStyle=g;x.fillRect(0,0,W,H)});
   }else if(st.tab===3){
-    var im=ownImg;x.fillStyle='#222';x.fillRect(0,0,W,H);
+    var im=photo(i);x.fillStyle='#222';x.fillRect(0,0,W,H);
     if(im)cover(x,im,im.naturalWidth,im.naturalHeight,W,H);
   }else{
     // blur: isi video diperkecil lalu dibesarkan lagi (jalan juga di browser tanpa ctx.filter)
@@ -320,6 +327,7 @@ function ui(){
   if(st.tab===1)SOLID.forEach(function(c,i){sw(i,'Warna '+c,c)});
   if(st.tab===2)MESH.forEach(function(m,i){sw(i,['Aurora','Senja','Laut','Neon','Hutan','Pastel'][i],'radial-gradient(circle at 15% 15%,'+m[1]+',transparent 75%),radial-gradient(circle at 85% 85%,'+m[2]+',transparent 75%),'+m[0])});
   if(st.tab===3){
+    for(var n=1;n<=18;n++)sw(n,'Foto '+n,'center/cover url(wallpapers/thumb/'+n+'.jpg)');
     if(ownImg)sw(0,'Gambar kamu','center/cover url("'+ownImgUrl+'")');
     button('pvSwatches','pv-o','+ Galeri',false,function(){$('pvImageFile').click()});
   }
@@ -328,7 +336,7 @@ $('pvVideoFile').onchange=function(){var f=this.files[0];if(!f)return;if(ownVidU
 $('pvImageFile').onchange=function(){
   var f=this.files[0];if(!f)return;this.value='';
   var url=URL.createObjectURL(f),im=new Image();
-  im.onload=function(){if(ownImgUrl)URL.revokeObjectURL(ownImgUrl);ownImg=im;ownImgUrl=url;ui();draw()};
+  im.onload=function(){if(ownImgUrl)URL.revokeObjectURL(ownImgUrl);ownImg=im;ownImgUrl=url;st.pick[3]=0;ui();draw()};
   im.onerror=function(){URL.revokeObjectURL(url);note('Gambar itu tidak bisa dibuka. Coba JPG atau PNG.')};
   im.src=url;
 };
