@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FLM project – Playlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=Space+Mono:wght@700&family=Plus+Jakarta+Sans:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0b0c;--bg:#dccffb;--card:#fbf8f1;--lime:#d6f542;--purple:#b79cf5;--pink:#ffb8e0;--yel:#ffe9a8;--mint:#a8e6d9;--b:64px;--hw:88px;--rh:80px;--mono:"Space Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:28px 16px 48px;color:var(--ink);font:600 14px/1.4 "Plus Jakarta Sans",system-ui,sans-serif;background-color:var(--bg);background-image:radial-gradient(rgba(11,11,12,.18) 1.6px,transparent 1.8px);background-size:22px 22px}
+h1{margin:0 auto 22px;max-width:1180px;font:400 clamp(34px,7vw,64px)/.95 "Gasoek One",system-ui,sans-serif;color:#f5b942;text-shadow:3px 3px 0 var(--ink),6px 6px 0 var(--ink)}
+.win{max-width:1180px;margin:0 auto;background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:0 8px 0 var(--ink);overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;height:46px;padding:0 16px;border-bottom:3px solid var(--ink);background:var(--card)}
+.d{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--ink)}
+.chip{font:700 12px var(--mono);padding:4px 12px;background:#fff;border:3px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink)}
+.bar .chip{margin-left:auto}
+.grid{display:grid;grid-template-columns:var(--hw) 1fr}
+.corner{height:52px;display:grid;place-items:center;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);background:var(--purple)}
+button{font:inherit;color:inherit;cursor:pointer}
+.nb{width:42px;height:42px;display:grid;place-items:center;padding:0;background:var(--lime);border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.nb:active,.nb[aria-pressed=true]{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.nb[aria-pressed=false]{background:#fff}
+svg{display:block}
+.head{display:grid;place-items:center;width:100%;height:var(--rh);padding:0;border:0;border-bottom:3px solid var(--ink);border-right:3px solid var(--ink);background:var(--c)}
+.head svg{width:38px;height:38px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
+.head.on{background:var(--ink)}.head.on svg{stroke:var(--c)}
+.head:focus-visible,.nb:focus-visible{outline:3px dashed var(--ink);outline-offset:-6px}
+.scroll{overflow-x:auto}
+.lanes{position:relative;width:calc(var(--b)*21);cursor:crosshair}
+.ruler{position:relative;height:52px;border-bottom:3px solid var(--ink);background:var(--yel)}
+.tick{position:absolute;bottom:0;width:3px;height:14px;background:var(--ink)}
+.tick.big{height:22px}
+.lab{position:absolute;top:6px;transform:translateX(-50%);font:700 12px var(--mono);color:#fff;background:var(--ink);border-radius:999px;padding:3px 9px}
+.lane{position:relative;height:var(--rh);border-bottom:3px solid var(--ink);background-color:var(--card);background-image:linear-gradient(90deg,rgba(11,11,12,.3) 2px,transparent 2px),linear-gradient(90deg,rgba(11,11,12,.08) 1px,transparent 1px);background-size:var(--b) 100%,calc(var(--b)/4) 100%}
+.lane.on{background-color:#f1fbb6}
+.clip{position:absolute;top:9px;bottom:11px;background:var(--c);border:2.5px solid var(--ink);border-radius:8px;box-shadow:0 3px 0 var(--ink);overflow:hidden}
+.clip span{position:absolute;left:8px;right:6px;top:4px;font:700 11px/1.2 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pat:after{content:"";position:absolute;left:8px;right:8px;bottom:12px;height:4px;background:repeating-linear-gradient(90deg,var(--ink) 0 14px,transparent 14px 30px)}
+.aud svg{position:absolute;left:0;top:24px;width:100%;height:calc(100% - 28px);fill:var(--ink)}
+.hit{border-radius:4px;border-width:2px;box-shadow:0 2px 0 var(--ink)}
+.ph{position:absolute;top:0;bottom:0;left:0;width:0;z-index:5;pointer-events:none}
+.ph:before{content:"";position:absolute;left:-2px;top:0;bottom:0;width:4px;background:var(--ink)}
+.ph b{position:absolute;left:-16px;top:6px;min-width:32px;text-align:center;font:700 12px var(--mono);background:var(--pink);border:3px solid var(--ink);border-radius:8px;box-shadow:0 3px 0 var(--ink);padding:1px 4px}
+.tools{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:3px solid var(--ink);background:var(--mint)}
+.tools .nb{width:auto;padding:0 18px;font:800 13px "Plus Jakarta Sans",sans-serif;gap:8px;grid-auto-flow:column}
+@media (max-width:640px){:root{--hw:64px}.head svg{width:30px;height:30px}}
+</style>
+</head>
+<body>
+<h1>FLM project</h1>
+<main class="win">
+  <div class="bar"><i class="d" style="background:#e8715a"></i><i class="d" style="background:#f5b942"></i><i class="d" style="background:#7fd36b"></i><span class="chip">Playlist</span></div>
+  <div class="grid">
+    <div>
+      <div class="corner"><button class="nb" id="snap" aria-pressed="true" aria-label="Snap to grid"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b0b0c" stroke-width="3" stroke-linecap="round"><path d="M5 3v8a7 7 0 0 0 14 0V3M5 7h4M15 7h4"/></svg></button></div>
+      <div id="heads"></div>
+    </div>
+    <div class="scroll"><div class="lanes" id="lanes"><div class="ruler" id="ruler"></div></div></div>
+  </div>
+  <div class="tools"><button class="nb" id="play" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="#0b0b0c"><path d="M6 3.5v17l14-8.5z"/></svg>Play</button><span class="chip" id="pos">Bar 31</span></div>
+</main>
+<script>
+const S=20,N=21,B=64,$=q=>document.querySelector(q);
+const ICON={
+ piano:'<svg viewBox="0 0 40 40"><rect x="6" y="8" width="28" height="24" rx="3"/><path d="M14 8v14M20 8v14M26 8v14"/></svg>',
+ wave:'<svg viewBox="0 0 40 40"><path d="M8 20h2M14 12v16M20 6v28M26 13v14M32 17v6"/></svg>'};
+const T=[
+ {c:'purple',k:'piano',p:[[0,1,'Log Drum 1'],[5,4,'Log Drum 1 - Amapiano Paradise Drum Kit'],[9,4,'Log Drum 1 - Amapiano Paradise Drum Kit'],[15.05,5.95,'Log Drum 1 - Amapiano Paradise Drum Kit']]},
+ {c:'lime',k:'wave',a:[1,13.05,'tiktokio.com1794303608_6MtYZU8mCvEIlLh4u2EeU_vocals_mixed.mp3']},
+ {c:'pink',k:'wave',h:[[5,12,.25,.12],[15.05,17.6,.5,.2]]},
+ {c:'yel',k:'wave',h:[[0,1,.25,.22],[5.2,12.1,.25,.22]]},
+ {c:'mint',k:'wave',sel:1,h:[[0,1,.25,.2],[2,3.1,.25,.2],[5,12.3,.25,.2],[14.8,21,.25,.2]]},
+ {c:'purple',k:'wave',h:[[5,11.9,.5,.14]]},
+ {c:'lime',k:'wave',h:[[5,11.7,.5,.1]]},
+ {c:'pink',k:'wave',h:[[0,1.4,.25,.22],[5.2,12.4,.25,.22]]}];
+const clip=(x,w,n,c,i='')=>`<div class="clip ${c}" style="left:${x*B}px;width:${w*B}px"><span>${n}</span>${i}</div>`;
+const wave=n=>`<svg viewBox="0 0 ${n*4} 40" preserveAspectRatio="none">${Array.from({length:n},(_,i)=>{const a=3+Math.abs(Math.sin(i*1.7)*Math.cos(i*.31))*15;return`<rect x="${i*4}" y="${20-a}" width="2" height="${a*2}"/>`}).join('')}</svg>`;
+const heads=$('#heads'),lanes=$('#lanes');
+T.forEach((t,i)=>{
+ heads.insertAdjacentHTML('beforeend',`<button class="head${t.sel?' on':''}" style="--c:var(--${t.c})" aria-label="Track ${i+1}">${ICON[t.k]}</button>`);
+ let h='';
+ (t.p||[]).forEach(([x,w,n])=>h+=clip(x,w,n,'pat'));
+ if(t.a)h+=clip(t.a[0],t.a[1],t.a[2],'aud',wave(150));
+ (t.h||[]).forEach(([a,b,s,w])=>{for(let x=a;x<b-w;x+=s)h+=clip(x,w,'','hit')});
+ lanes.insertAdjacentHTML('beforeend',`<div class="lane${t.sel?' on':''}" style="--c:var(--${t.c})">${h}</div>`);
+});
+let r='';for(let i=0;i<N;i++){r+=`<i class="tick big" style="left:${i*B-1}px"></i>`;for(let q=1;q<4;q++)r+=`<i class="tick" style="left:${i*B+q*B/4-1}px"></i>`;if((S+i)%4==1)r+=`<span class="lab" style="left:${i*B+(i?0:22)}px">${S+i}</span>`}
+$('#ruler').innerHTML=r;
+lanes.insertAdjacentHTML('beforeend','<div class="ph" id="ph"><b id="flag"></b></div>');
+let x=11.4,snap=true,raf=0,last=0;
+function setX(v){x=Math.max(0,Math.min(N,snap?Math.round(v*4)/4:v));$('#ph').style.transform=`translateX(${x*B}px)`;$('#flag').textContent=S+Math.floor(x);$('#pos').textContent='Bar '+(S+Math.floor(x))}
+lanes.addEventListener('click',e=>setX((e.clientX-lanes.getBoundingClientRect().left)/B));
+$('#snap').onclick=e=>{snap=!snap;e.currentTarget.setAttribute('aria-pressed',snap)};
+document.querySelectorAll('.head').forEach(b=>b.onclick=()=>{document.querySelectorAll('.head').forEach((o,i)=>{o.classList.toggle('on',o===b);document.querySelectorAll('.lane')[i].classList.toggle('on',o===b)})});
+const play=$('#play');
+function tick(t){if(!last)last=t;const was=snap;snap=false;setX(x+(t-last)/1000*.5);snap=was;last=t;if(x>=N){stop();return}raf=requestAnimationFrame(tick)}
+function stop(){cancelAnimationFrame(raf);last=0;play.setAttribute('aria-pressed','false');play.lastChild.textContent='Play'}
+play.onclick=()=>{if(play.getAttribute('aria-pressed')=='true')return stop();if(x>=N)setX(0);play.setAttribute('aria-pressed','true');play.lastChild.textContent='Stop';raf=requestAnimationFrame(tick)};
+setX(x);
+if(innerWidth<700)$('.scroll').scrollLeft=Math.max(0,x*B-150);
+</script>
+</body>
+</html>
