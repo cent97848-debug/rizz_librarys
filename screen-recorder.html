@@ -49,6 +49,8 @@ h2{display:inline-block;font:700 11px var(--display);letter-spacing:.06em;text-t
 .vids{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:20px}
 .vid{margin:0;min-width:0}
 .vid video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;border:3px solid var(--ink);border-radius:var(--r);box-shadow:0 6px 0 var(--ink)}
+.vids.wide{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));max-width:920px}
+.vids.wide video{aspect-ratio:20/9;object-fit:contain}
 .vid figcaption{font:700 11px var(--mono);margin-top:12px;background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:3px 11px;display:inline-block}
 .stage{position:sticky;top:24px}
 .phone{width:100%;max-width:300px;margin:0 auto;background:var(--card);border:4px solid var(--ink);border-radius:38px;box-shadow:0 8px 0 var(--ink);padding:14px 18px 22px}
@@ -100,6 +102,14 @@ footer{margin-top:40px;font:700 12px var(--mono);display:inline-block;background
             <li><i>✓</i><div><b>Tersimpan otomatis</b><span>Hasil rekaman langsung masuk galeri.</span></div></li>
             <li><i>✓</i><div><b>Ringan</b><span>Tidak membebani HP saat merekam.</span></div></li>
           </ul>
+        </div>
+      </div>
+
+      <div id="preview">
+        <h2>Preview</h2>
+        <div class="vids wide">
+          <figure class="vid"><video src="screen-recorder-preview-1.mp4" poster="screen-recorder-poster-1.jpg" controls playsinline preload="metadata"></video><figcaption>Preview 1</figcaption></figure>
+          <figure class="vid"><video src="screen-recorder-preview-2.mp4" poster="screen-recorder-poster-2.jpg" controls playsinline preload="metadata"></video><figcaption>Preview 2</figcaption></figure>
         </div>
       </div>
 
