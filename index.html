@@ -88,6 +88,35 @@ button.name.open{background:none;border:0;padding:0;text-align:left;cursor:point
 .soon button:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
 .soon button:focus-visible{outline:3px dashed var(--ink);outline-offset:4px}
 @media (prefers-reduced-motion:reduce){.soon[open]{animation:none}}
+.products{margin-top:50px}
+.hero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;aspect-ratio:10/11;padding:22px;overflow:hidden;background:var(--card);border:3px solid var(--ink);border-radius:var(--r);box-shadow:0 6px 0 var(--ink)}
+.hero-img{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover}
+.hero-nav{position:absolute;top:16px;right:16px;display:flex;gap:10px}
+.nb{display:flex;align-items:center;justify-content:center;color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer;touch-action:manipulation;transition:transform .1s,box-shadow .1s}
+.nb:hover{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.nb:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.nb:focus-visible{outline:3px dashed var(--ink);outline-offset:4px}
+.nb svg{width:22px;height:22px}
+.hero-arrow{width:48px;height:48px;padding:0;background:var(--card);border-radius:14px}
+.hero-play{width:64px;height:64px;padding:0;background:var(--lime);border-radius:50%}
+.hero-play svg{width:28px;height:28px}
+.hero-play .spin{animation:spin .8s linear infinite}
+.hero-play .eq rect{transform-origin:bottom;transform-box:fill-box;animation:eq .7s ease-in-out infinite alternate}
+.hero-play .eq rect:nth-child(2){animation-delay:-.45s}
+.hero-play .eq rect:nth-child(3){animation-delay:-.2s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes eq{from{transform:scaleY(.3)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes fade{from{opacity:0}}
+.hero-text{display:flex;flex-direction:column;align-items:flex-start;gap:10px;max-width:100%;margin-top:28px}
+.hero-title,.hero-sub{color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+.hero-title{margin:0;font:800 clamp(26px,3.4vw,40px)/1.2 var(--display);letter-spacing:-.03em;text-shadow:0 3px 0 var(--ink)}
+.hero-sub{font:800 14px var(--body)}
+.hero-view{margin-top:24px;padding:13px 24px;font:800 13px var(--display);background:var(--purple);border-radius:999px}
+.hero.swap .hero-img{animation:fade .4s}
+.hero.swap .hero-text{animation:rise .35s}
+@media (min-width:768px){.hero{aspect-ratio:16/9;padding:36px}.hero-nav{top:36px;right:36px}.hero-play{position:absolute;top:calc(50% - 32px);left:calc(50% - 32px)}.hero-play:hover{transform:translateY(2px)}}
+@media (prefers-reduced-motion:reduce){.hero *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -136,6 +165,11 @@ document.querySelectorAll(".tool").forEach(t => {
 });
 </script>
 <script>
+function openSoon(name,text){
+  document.querySelector("#soon .soon-badge").textContent=name;
+  document.getElementById("soonText").textContent=text;
+  document.getElementById("soon").showModal();
+}
 (function(){
 const APK=[
 ["Screen Recorder","i1",["Records your phone screen","Saves it as a video"],"screen-recorder.html"],
@@ -146,9 +180,65 @@ const APK=[
 const sec=document.createElement("section");
 sec.innerHTML='<h2>APK</h2><div class="tools apk-grid">'+APK.map((a,i)=>`<div class="tool apk" style="--c:${PAL[i%PAL.length]}"><div class="apk-row"><svg class="apk-ico" role="img" aria-label="Icon ${esc(a[0])}" viewBox="0 0 100 100"><use href="#${a[1]}"/></svg><div class="descs">${a[2].map(t=>`<span class="desc" style="--rot:${(Math.random()*9-4.5).toFixed(1)}deg">${esc(t)}</span>`).join("")}</div></div><span class="title">${a[3]?`<a class="name open" href="${a[3]}">${esc(a[0])}</a>`:a[4]?`<button type="button" class="name open" data-dialog="${a[4]}" aria-haspopup="dialog">${esc(a[0])}</button>`:`<span class="name">${esc(a[0])}</span>`}<span class="alt">Android APK</span></span></div>`).join("")+'</div>';
 document.getElementById("apps").appendChild(sec);
-sec.querySelectorAll("[data-dialog]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.dialog).showModal());
+sec.querySelectorAll("[data-dialog]").forEach(b=>b.onclick=()=>openSoon("Melvox V2",soonDefault));
 const soon=document.getElementById("soon");
+const soonDefault=document.getElementById("soonText").textContent;
 soon.onclick=e=>{if(e.target===soon){const b=soon.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)soon.close();}};
+})();
+</script>
+<script>
+(function(){
+const PACKS=[
+{title:"Bersaing",sub:"Lana Rmx",img:"products/bersaing.png",audio:"products/bersaing-preview.mp3"},
+{title:"Mutiara",sub:"Mutiara - Ipank",img:"products/mutiara.png",audio:"products/mutiara-preview.mp3"},
+{title:"Kewer - Kewer",sub:"Color Bass",img:"products/kewer-kewer.png",audio:"products/kewer-kewer-preview.mp3"}
+];
+const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const ICON={
+play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
+loading:'<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9"/></svg>',
+playing:'<svg class="eq" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="4" height="16"/><rect x="10" y="4" width="4" height="16"/><rect x="17" y="4" width="4" height="16"/></svg>'
+};
+const sec=document.createElement("section");
+sec.className="products";
+sec.innerHTML=`<h2>Digital Products</h2>
+<div class="hero">
+  <img class="hero-img" alt="">
+  <div class="hero-nav"><button type="button" class="nb hero-arrow" data-go="-1" aria-label="Previous pack">${ARROW}</button><button type="button" class="nb hero-arrow" data-go="1" aria-label="Next pack">${ARROW.replace('M15 5l-7 7 7 7','M9 5l7 7-7 7')}</button></div>
+  <button type="button" class="nb hero-play"></button>
+  <div class="hero-text"><h3 class="hero-title"></h3><span class="hero-sub"></span></div>
+  <button type="button" class="nb hero-view" aria-haspopup="dialog">View Pack</button>
+</div>`;
+document.getElementById("apps").appendChild(sec);
+
+const $=q=>sec.querySelector(q),hero=$(".hero"),play=$(".hero-play"),audio=new Audio();
+let i=0,state="play",timer;
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function setState(s){
+  state=s;play.innerHTML=ICON[s];
+  play.setAttribute("aria-label",{play:"Play preview",loading:"Loading preview",playing:"Pause preview"}[s]);
+  schedule();
+}
+// Slide otomatis tiap 5 detik, berhenti selama preview diputar
+function schedule(){clearTimeout(timer);if(state==="play"&&!calm)timer=setTimeout(()=>go(1),5000);}
+function show(){
+  const p=PACKS[i];
+  $(".hero-img").src=p.img;$(".hero-img").alt=p.title;
+  $(".hero-title").textContent=p.title;$(".hero-sub").textContent=p.sub;
+  hero.classList.remove("swap");void hero.offsetWidth;hero.classList.add("swap");
+}
+function stop(){audio.pause();setState("play");}
+function go(d){i=(i+d+PACKS.length)%PACKS.length;show();stop();}
+play.onclick=()=>{
+  if(state!=="play")return stop();
+  audio.src=PACKS[i].audio;setState("loading");
+  audio.play().catch(()=>{if(audio.paused)setState("play");});
+};
+audio.onplaying=()=>setState("playing");
+audio.onended=audio.onerror=()=>setState("play");
+sec.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(Number(b.dataset.go)));
+$(".hero-view").onclick=()=>{stop();openSoon(PACKS[i].title,`The ${PACKS[i].title} pack page is still being built. You can play the preview for now, and check back soon for the full pack.`);};
+show();setState("play");
 })();
 </script>
 </body>
