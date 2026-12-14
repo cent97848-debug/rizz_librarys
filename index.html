@@ -70,8 +70,8 @@ footer{margin-top:56px;font:700 12px var(--mono);display:inline-block;background
 .apk-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .apk-row{display:flex;align-items:center;gap:14px;margin-bottom:6px}
 .apk-row .apk-ico{flex:none;margin:0}
-.descs{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
-.apk .desc{display:inline-block;padding:3px 8px;background:var(--card);border:2px solid var(--ink);border-radius:8px;box-shadow:0 2px 0 var(--ink);font-size:10.5px;font-weight:700;line-height:1.3;color:var(--ink)}
+.descs{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0;margin-left:auto;text-align:right}
+.apk .desc{display:inline-block;padding:2px 7px;background:var(--card);border:2px solid var(--ink);border-radius:7px;box-shadow:0 2px 0 var(--ink);font-size:9px;font-weight:700;line-height:1.3;color:var(--ink);transform:rotate(var(--rot,0deg));transform-origin:right center}
 .apk .alt{font-family:var(--mono);font-size:12px}
 @media (prefers-reduced-motion:reduce){*,:before{transition:none!important}}
 </style>
@@ -83,7 +83,7 @@ footer{margin-top:56px;font:700 12px var(--mono);display:inline-block;background
   <p class="lede">Rebuilt &amp; patched with Wasm optimizations. Checked for new <span class="on-release">releases</span><span class="on-head">commits</span> every hour.</p>
   <nav aria-label="Apps" id="apps"></nav>
   <footer id="trademarks">All product names, logos and brands are property of their respective owners.</footer>
-  <div class="bottombar"><p class="host"><svg viewBox="0 0 64 64"><rect width="64" height="64"/></svg>playground.daijro.dev</p></div>
+  <div class="bottombar"><p class="host"><svg viewBox="0 0 64 64"><rect width="64" height="64"/></svg>RizLibrary.app</p></div>
 </main>
 <script>
 const BASE = "https://playground.daijro.dev";
@@ -124,7 +124,7 @@ const APK=[
 ["Melvox V1","i4",["Versi pertama Melvox","Rilis awal sebelum V2"]]
 ];
 const sec=document.createElement("section");
-sec.innerHTML='<h2>APK</h2><div class="tools apk-grid">'+APK.map((a,i)=>`<div class="tool apk" style="--c:${PAL[i%PAL.length]}"><div class="apk-row"><svg class="apk-ico" role="img" aria-label="Ikon ${esc(a[0])}" viewBox="0 0 100 100"><use href="#${a[1]}"/></svg><div class="descs">${a[2].map(t=>`<span class="desc">${esc(t)}</span>`).join("")}</div></div><span class="title">${a[3]?`<a class="name open" href="${a[3]}">${esc(a[0])}</a>`:`<span class="name">${esc(a[0])}</span>`}<span class="alt">Android APK</span></span></div>`).join("")+'</div>';
+sec.innerHTML='<h2>APK</h2><div class="tools apk-grid">'+APK.map((a,i)=>`<div class="tool apk" style="--c:${PAL[i%PAL.length]}"><div class="apk-row"><svg class="apk-ico" role="img" aria-label="Ikon ${esc(a[0])}" viewBox="0 0 100 100"><use href="#${a[1]}"/></svg><div class="descs">${a[2].map(t=>`<span class="desc" style="--rot:${(Math.random()*9-4.5).toFixed(1)}deg">${esc(t)}</span>`).join("")}</div></div><span class="title">${a[3]?`<a class="name open" href="${a[3]}">${esc(a[0])}</a>`:`<span class="name">${esc(a[0])}</span>`}<span class="alt">Android APK</span></span></div>`).join("")+'</div>';
 document.getElementById("apps").appendChild(sec);
 })();
 </script>
