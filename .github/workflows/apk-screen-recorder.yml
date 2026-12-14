@@ -1,0 +1,68 @@
+name: Pasang APK Screen Recorder
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/apk-screen-recorder.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil source LayKit
+        uses: actions/checkout@v4
+        with:
+          repository: u4224253-dotcom/records
+          # versi yang dibuild; ganti dengan commit baru kalau source diperbarui
+          ref: ddb7473ec9da141e55c501f7398002fa2a366e6f
+          persist-credentials: false
+
+      - run: unzip -q LayKit.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Terima lisensi Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Build debug APK
+        working-directory: LayKit
+        run: gradle assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: LayKit/app/build/outputs/apk/debug/app-debug.apk
+
+  pasang:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: hasil
+
+      - name: Simpan sebagai screen-recorder.apk
+        run: |
+          mv hasil/app-debug.apk screen-recorder.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screen-recorder.apk
+          git diff --cached --quiet && exit 0
+          git commit -m "Pasang APK Screen Recorder"
+          git pull --rebase origin main
+          git push origin HEAD:main
