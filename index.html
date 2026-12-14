@@ -101,11 +101,7 @@ button.name.open{background:none;border:0;padding:0;text-align:left;cursor:point
 .hero-play{width:64px;height:64px;padding:0;background:var(--lime);border-radius:50%}
 .hero-play svg{width:28px;height:28px}
 .hero-play .spin{animation:spin .8s linear infinite}
-.hero-play .eq rect{transform-origin:bottom;transform-box:fill-box;animation:eq .7s ease-in-out infinite alternate}
-.hero-play .eq rect:nth-child(2){animation-delay:-.45s}
-.hero-play .eq rect:nth-child(3){animation-delay:-.2s}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes eq{from{transform:scaleY(.3)}}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 @keyframes fade{from{opacity:0}}
 .hero-text{display:flex;flex-direction:column;align-items:flex-start;gap:10px;max-width:100%;margin-top:28px}
@@ -144,9 +140,6 @@ button.name.open{background:none;border:0;padding:0;text-align:left;cursor:point
 .shelf-nav{display:flex;justify-content:center;gap:12px;margin-top:24px}
 .shelf-nav .nb{width:52px;height:52px;padding:0;background:var(--purple);border-radius:50%}
 .nb .spin{animation:spin .8s linear infinite}
-.nb .eq rect{transform-origin:bottom;transform-box:fill-box;animation:eq .7s ease-in-out infinite alternate}
-.nb .eq rect:nth-child(2){animation-delay:-.45s}
-.nb .eq rect:nth-child(3){animation-delay:-.2s}
 @media (min-width:768px){.featured{text-align:left}.featured h2{padding:0 36px}.tags{flex-wrap:wrap;padding-left:36px;padding-right:36px}.shelf{padding-left:36px;padding-right:36px;scroll-padding:0 36px}.shelf-nav{position:absolute;top:30px;right:36px;margin:0}}
 @media (prefers-reduced-motion:reduce){.featured *{animation:none!important}}
 </style>
@@ -229,7 +222,7 @@ const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const ICON={
 play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
 loading:'<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9"/></svg>',
-playing:'<svg class="eq" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="4" height="16"/><rect x="10" y="4" width="4" height="16"/><rect x="17" y="4" width="4" height="16"/></svg>'
+playing:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>'
 };
 const sec=document.createElement("section");
 sec.className="products";
@@ -287,7 +280,7 @@ const svg=(d,extra="")=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 const ICON={
 play:svg('<path d="M7 4.5v15l13-7.5z" fill="currentColor"/>'),
 loading:svg('<path d="M21 12a9 9 0 0 0-9-9"/>','class="spin"'),
-playing:'<svg class="eq" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="4" height="16"/><rect x="10" y="4" width="4" height="16"/><rect x="17" y="4" width="4" height="16"/></svg>'
+playing:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>'
 };
 const sec=document.createElement("section");
 sec.className="featured";
