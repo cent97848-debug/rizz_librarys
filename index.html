@@ -7,6 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>RizLibrary - Library App Tools</title>
+<script src="products-data.js"></script>
+<script src="transition.js"></script>
 <style>
 :root{--bg:#dccffb;--card:#fbf8f1;--ink:#0b0b0c;--muted:#4a4560;--lime:#d6f542;--purple:#b79cf5;--pink:#ffb8e0;--r:18px;--display:"Unbounded","Lexend Giga","Archivo Black",system-ui,sans-serif;--body:"Plus Jakarta Sans","DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Space Mono",ui-monospace,Menlo,monospace}
 :root[data-channel=head]{--bg:#dccffb}
@@ -275,10 +277,7 @@ soon.onclick=e=>{if(e.target===soon){const b=soon.getBoundingClientRect();if(e.c
 </script>
 <script>
 (function(){
-const PACKS=[
-{title:"Hipdut kw",sub:"Riz Rmx",img:"products/hipdut-kw.png",audio:"products/hipdut-kw-preview.mp3",tint:"#2b1a5c"},
-{title:"Emang Boleee",sub:"Riz Rmx",img:"products/emang-boleee.png",audio:"products/emang-boleee-preview.mp3",tint:"#0a3f3b"}
-];
+const PACKS=PRODUCTS.map(p=>({slug:p.slug,title:p.name,sub:p.tagline,img:p.img,audio:p.audio,tint:p.tint}));
 const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const ICON={
 play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
@@ -293,7 +292,7 @@ sec.innerHTML=`<h2>FLM project</h2>
   <div class="hero-nav"><button type="button" class="nb hero-arrow" data-go="-1" aria-label="Previous pack">${ARROW}</button><button type="button" class="nb hero-arrow" data-go="1" aria-label="Next pack">${ARROW.replace('M15 5l-7 7 7 7','M9 5l7 7-7 7')}</button></div>
   <button type="button" class="nb hero-play"></button>
   <div class="hero-text"><h3 class="hero-title"></h3><span class="hero-sub"></span></div>
-  <button type="button" class="nb hero-view" aria-haspopup="dialog">View Pack</button>
+  <button type="button" class="nb hero-view">View Pack</button>
 </div>`;
 document.getElementById("apps").appendChild(sec);
 
@@ -326,17 +325,14 @@ audio.onplaying=()=>setState("playing");
 addEventListener("preview-start",e=>{if(e.detail!==audio&&state!=="play")stop();});
 audio.onended=audio.onerror=()=>setState("play");
 sec.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(Number(b.dataset.go)));
-$(".hero-view").onclick=()=>{stop();openSoon(PACKS[i].title,`The ${PACKS[i].title} pack page is still being built. You can play the preview for now, and check back soon for the full pack.`);};
+$(".hero-view").onclick=()=>{stop();RLTransition.go("product.html?p="+encodeURIComponent(PACKS[i].slug));};
 if(PACKS.length<2)$(".hero-nav").style.display="none";
 show();setState("play");
 })();
 </script>
 <script>
 (function(){
-const ITEMS=[
-{name:"Hipdut kw",img:"products/hipdut-kw.png",audio:"products/hipdut-kw-preview.mp3",price:"Rp49.000",downloads:0},
-{name:"Emang Boleee",img:"products/emang-boleee.png",audio:"products/emang-boleee-preview.mp3",price:"Rp15.000",was:"Rp20.000",downloads:0}
-];
+const ITEMS=PRODUCTS;
 const TAGS=["Latest","Hip-Hop","RnB","Soul","Boom Bap","Trap","Techno","Tech-House","Amapiano","Pop"];
 const svg=(d,extra="")=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
 const ICON={
@@ -387,7 +383,7 @@ addEventListener("preview-start",e=>{if(e.detail!==audio)stop();});
 all(".tag").forEach(t=>t.onclick=()=>all(".tag").forEach(o=>o.setAttribute("aria-pressed",o===t)));
 all(".wish").forEach(w=>w.onclick=()=>w.setAttribute("aria-pressed",w.getAttribute("aria-pressed")!=="true"));
 all("[data-scroll]").forEach(b=>b.onclick=()=>sec.querySelector(".shelf").scrollBy({left:Number(b.dataset.scroll),behavior:"smooth"}));
-all("[data-view]").forEach(b=>b.onclick=()=>{const p=ITEMS[b.dataset.view];stop();openSoon(p.name,`The ${p.name} pack page is still being built. You can play the preview for now, and check back soon for the full pack.`);});
+all("[data-view]").forEach(b=>b.onclick=()=>{const p=ITEMS[b.dataset.view];stop();RLTransition.go("product.html?p="+encodeURIComponent(p.slug));});
 })();
 </script>
 <script>
