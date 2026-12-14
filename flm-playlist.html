@@ -24,9 +24,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nb:active,.nb[aria-pressed=true]{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .nb[aria-pressed=false]{background:#fff}
 svg{display:block}
-.head{display:grid;place-items:center;width:100%;height:var(--rh);padding:0;border:0;border-bottom:3px solid var(--ink);border-right:3px solid var(--ink);background:var(--c)}
+.head{display:grid;place-items:center;width:100%;height:var(--rh);padding:0;border:0;border-bottom:3px solid var(--ink);border-right:3px solid var(--ink);background:var(--card)}
 .head svg{width:38px;height:38px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
-.head.on{background:var(--ink)}.head.on svg{stroke:var(--c)}
+.head.on{background:var(--ink)}.head.on svg{stroke:var(--lime)}
 .head:focus-visible,.nb:focus-visible{outline:3px dashed var(--ink);outline-offset:-6px}
 .scroll{overflow-x:auto}
 .lanes{position:relative;width:calc(var(--b)*21);cursor:crosshair}
@@ -69,18 +69,18 @@ const ICON={
  wave:'<svg viewBox="0 0 40 40"><path d="M8 20h2M14 12v16M20 6v28M26 13v14M32 17v6"/></svg>'};
 const T=[
  {c:'purple',k:'piano',p:[[0,1,'Log Drum 1'],[5,4,'Log Drum 1 - Amapiano Paradise Drum Kit'],[9,4,'Log Drum 1 - Amapiano Paradise Drum Kit'],[15.05,5.95,'Log Drum 1 - Amapiano Paradise Drum Kit']]},
- {c:'lime',k:'wave',a:[1,13.05,'tiktokio.com1794303608_6MtYZU8mCvEIlLh4u2EeU_vocals_mixed.mp3']},
- {c:'pink',k:'wave',h:[[5,12,.25,.12],[15.05,17.6,.5,.2]]},
- {c:'yel',k:'wave',h:[[0,1,.25,.22],[5.2,12.1,.25,.22]]},
- {c:'mint',k:'wave',sel:1,h:[[0,1,.25,.2],[2,3.1,.25,.2],[5,12.3,.25,.2],[14.8,21,.25,.2]]},
+ {c:'purple',k:'wave',a:[1,13.05,'tiktokio.com1794303608_6MtYZU8mCvEIlLh4u2EeU_vocals_mixed.mp3']},
+ {c:'purple',k:'wave',h:[[5,12,.25,.12],[15.05,17.6,.5,.2]]},
+ {c:'purple',k:'wave',h:[[0,1,.25,.22],[5.2,12.1,.25,.22]]},
+ {c:'purple',k:'wave',sel:1,h:[[0,1,.25,.2],[2,3.1,.25,.2],[5,12.3,.25,.2],[14.8,21,.25,.2]]},
  {c:'purple',k:'wave',h:[[5,11.9,.5,.14]]},
- {c:'lime',k:'wave',h:[[5,11.7,.5,.1]]},
- {c:'pink',k:'wave',h:[[0,1.4,.25,.22],[5.2,12.4,.25,.22]]}];
+ {c:'purple',k:'wave',h:[[5,11.7,.5,.1]]},
+ {c:'purple',k:'wave',h:[[0,1.4,.25,.22],[5.2,12.4,.25,.22]]}];
 const clip=(x,w,n,c,i='')=>`<div class="clip ${c}" style="left:${x*B}px;width:${w*B}px"><span>${n}</span>${i}</div>`;
 const wave=n=>`<svg viewBox="0 0 ${n*4} 40" preserveAspectRatio="none">${Array.from({length:n},(_,i)=>{const a=3+Math.abs(Math.sin(i*1.7)*Math.cos(i*.31))*15;return`<rect x="${i*4}" y="${20-a}" width="2" height="${a*2}"/>`}).join('')}</svg>`;
 const heads=$('#heads'),lanes=$('#lanes');
 T.forEach((t,i)=>{
- heads.insertAdjacentHTML('beforeend',`<button class="head${t.sel?' on':''}" style="--c:var(--${t.c})" aria-label="Track ${i+1}">${ICON[t.k]}</button>`);
+ heads.insertAdjacentHTML('beforeend',`<button class="head${t.sel?' on':''}" aria-label="Track ${i+1}">${ICON[t.k]}</button>`);
  let h='';
  (t.p||[]).forEach(([x,w,n])=>h+=clip(x,w,n,'pat'));
  if(t.a)h+=clip(t.a[0],t.a[1],t.a[2],'aud',wave(150));
