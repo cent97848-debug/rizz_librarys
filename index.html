@@ -285,7 +285,7 @@ playing:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x
 };
 const sec=document.createElement("section");
 sec.className="products";
-sec.innerHTML=`<h2>Digital Products</h2>
+sec.innerHTML=`<h2>FLM project</h2>
 <div class="hero">
   <img class="hero-img" alt="">
   <div class="hero-nav"><button type="button" class="nb hero-arrow" data-go="-1" aria-label="Previous pack">${ARROW}</button><button type="button" class="nb hero-arrow" data-go="1" aria-label="Next pack">${ARROW.replace('M15 5l-7 7 7 7','M9 5l7 7-7 7')}</button></div>
@@ -397,7 +397,7 @@ apks.id="apk";hero.id="packs";featured.id="featured";
 const entry=(name,kind,target)=>({name,kind,run:()=>target.click()});
 const groups=[
   ["APK",$$(".tool.apk .open").map(el=>entry(el.textContent,"APK",el))],
-  ["Digital Products",$$(".item-name").map(el=>entry(el.textContent,"Sample pack",el))]
+  ["FLM project",$$(".item-name").map(el=>entry(el.textContent,"Sample pack",el))]
 ];
 const menu=$("#menu"),btn=$(".menu-btn"),drop=$(".drop");
 const BARS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
