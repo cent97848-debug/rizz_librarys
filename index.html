@@ -74,6 +74,20 @@ footer{margin-top:56px;font:700 12px var(--mono);display:inline-block;background
 .apk .desc{display:inline-block;padding:2px 7px;background:var(--card);border:2px solid var(--ink);border-radius:7px;box-shadow:0 2px 0 var(--ink);font-size:9px;font-weight:700;line-height:1.3;color:var(--ink);transform:rotate(var(--rot,0deg));transform-origin:right center}
 .apk .alt{font-family:var(--mono);font-size:12px}
 @media (prefers-reduced-motion:reduce){*,:before{transition:none!important}}
+button.name.open{background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.soon{width:min(400px,calc(100% - 32px));padding:28px 22px 24px;text-align:center;color:var(--ink);background:var(--card);border:4px solid var(--ink);border-radius:var(--r);box-shadow:8px 8px 0 var(--ink)}
+.soon::backdrop{background:rgba(11,11,12,.55)}
+.soon[open]{animation:soon-pop .18s ease-out}
+@keyframes soon-pop{from{transform:scale(.85);opacity:0}}
+.soon-badge{display:inline-block;margin:0 0 14px;padding:5px 14px;font:700 11px var(--mono);text-transform:uppercase;background:var(--pink);border:3px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);transform:rotate(-3deg)}
+.soon h3{margin:0 0 12px;font:800 30px/1.15 var(--display);letter-spacing:-.04em}
+.soon h3 mark{background:var(--lime);color:var(--ink);padding:0 .12em;border-radius:6px}
+.soon p.soon-text{margin:0 0 22px;color:var(--muted)}
+.soon button{width:100%;padding:12px;font:800 14px var(--display);color:var(--ink);background:var(--purple);border:3px solid var(--ink);border-radius:14px;box-shadow:0 5px 0 var(--ink);cursor:pointer}
+.soon button:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--ink)}
+.soon button:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
+.soon button:focus-visible{outline:3px dashed var(--ink);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){.soon[open]{animation:none}}
 </style>
 </head>
 <body>
@@ -85,6 +99,12 @@ footer{margin-top:56px;font:700 12px var(--mono);display:inline-block;background
   <footer id="trademarks">RizLibrary is a collection of Android apps, tools and templates.</footer>
   <div class="bottombar"><p class="host"><svg viewBox="0 0 64 64"><rect width="64" height="64"/></svg>RizLibrary.app</p></div>
 </main>
+<dialog class="soon" id="soon" aria-labelledby="soonTitle" aria-describedby="soonText">
+  <p class="soon-badge">Melvox V2</p>
+  <h3 id="soonTitle">Coming <mark>Soon!</mark></h3>
+  <p class="soon-text" id="soonText">We're still polishing Melvox V2 to bring you a better look and smoother performance. It's not ready to download yet, so check back soon.</p>
+  <form method="dialog"><button>Got it!</button></form>
+</dialog>
 <script>
 const BASE = "https://playground.daijro.dev";
 // [name, alt-to, repo, release, head, ahead, accent, base, path (release), path (head)]
@@ -119,13 +139,16 @@ document.querySelectorAll(".tool").forEach(t => {
 (function(){
 const APK=[
 ["Screen Recorder","i1",["Records your phone screen","Saves it as a video"],"screen-recorder.html"],
-["Melvox V2","i2",["Latest version of Melvox","Better look and performance"]],
+["Melvox V2","i2",["Latest version of Melvox","Better look and performance"],null,"soon"],
 ["Music Player IOS Template","i3",["Music player template","iOS style","Ready as an app base"],"music-player.html"],
 ["Melvox V1","i4",["First version of Melvox","Initial release before V2"]]
 ];
 const sec=document.createElement("section");
-sec.innerHTML='<h2>APK</h2><div class="tools apk-grid">'+APK.map((a,i)=>`<div class="tool apk" style="--c:${PAL[i%PAL.length]}"><div class="apk-row"><svg class="apk-ico" role="img" aria-label="Icon ${esc(a[0])}" viewBox="0 0 100 100"><use href="#${a[1]}"/></svg><div class="descs">${a[2].map(t=>`<span class="desc" style="--rot:${(Math.random()*9-4.5).toFixed(1)}deg">${esc(t)}</span>`).join("")}</div></div><span class="title">${a[3]?`<a class="name open" href="${a[3]}">${esc(a[0])}</a>`:`<span class="name">${esc(a[0])}</span>`}<span class="alt">Android APK</span></span></div>`).join("")+'</div>';
+sec.innerHTML='<h2>APK</h2><div class="tools apk-grid">'+APK.map((a,i)=>`<div class="tool apk" style="--c:${PAL[i%PAL.length]}"><div class="apk-row"><svg class="apk-ico" role="img" aria-label="Icon ${esc(a[0])}" viewBox="0 0 100 100"><use href="#${a[1]}"/></svg><div class="descs">${a[2].map(t=>`<span class="desc" style="--rot:${(Math.random()*9-4.5).toFixed(1)}deg">${esc(t)}</span>`).join("")}</div></div><span class="title">${a[3]?`<a class="name open" href="${a[3]}">${esc(a[0])}</a>`:a[4]?`<button type="button" class="name open" data-dialog="${a[4]}" aria-haspopup="dialog">${esc(a[0])}</button>`:`<span class="name">${esc(a[0])}</span>`}<span class="alt">Android APK</span></span></div>`).join("")+'</div>';
 document.getElementById("apps").appendChild(sec);
+sec.querySelectorAll("[data-dialog]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.dialog).showModal());
+const soon=document.getElementById("soon");
+soon.onclick=e=>{if(e.target===soon){const b=soon.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)soon.close();}};
 })();
 </script>
 </body>
