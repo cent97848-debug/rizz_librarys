@@ -47,11 +47,12 @@ h2{display:inline-block;font:700 11px var(--display);letter-spacing:.06em;text-t
 .dl code{font:700 12px var(--mono);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:1px 8px;word-break:break-all}
 .btn.xl{font-size:15px;padding:12px 22px;white-space:nowrap}
 .vids{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:20px}
-.vid{margin:0;min-width:0}
-.vid video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;border:3px solid var(--ink);border-radius:var(--r);box-shadow:0 6px 0 var(--ink)}
+.vid{margin:0;min-width:0;background:var(--card);border:3px solid var(--ink);border-radius:var(--r);box-shadow:0 6px 0 var(--ink);padding:10px;transition:transform .12s,box-shadow .12s}
+.vid:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--ink)}
+.vid video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;border:3px solid var(--ink);border-radius:12px}
 .vids.wide{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));max-width:920px}
 .vids.wide video{aspect-ratio:20/9;object-fit:contain}
-.vid figcaption{font:700 11px var(--mono);margin-top:12px;background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:3px 11px;display:inline-block}
+.vid figcaption{font:700 11px var(--mono);margin:10px 0 0;background:var(--lime);border:2px solid var(--ink);border-radius:999px;padding:3px 11px;display:inline-block;box-shadow:0 2px 0 var(--ink)}
 .stage{position:sticky;top:24px}
 .phone{width:100%;max-width:300px;margin:0 auto;background:var(--card);border:4px solid var(--ink);border-radius:38px;box-shadow:0 8px 0 var(--ink);padding:14px 18px 22px}
 .notch{width:90px;height:22px;background:var(--ink);border-radius:999px;margin:0 auto 16px}
