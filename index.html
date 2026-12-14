@@ -117,6 +117,38 @@ button.name.open{background:none;border:0;padding:0;text-align:left;cursor:point
 .hero.swap .hero-text{animation:rise .35s}
 @media (min-width:768px){.hero{aspect-ratio:16/9;padding:36px}.hero-nav{top:36px;right:36px}.hero-play{position:absolute;top:calc(50% - 32px);left:calc(50% - 32px)}.hero-play:hover{transform:translateY(2px)}}
 @media (prefers-reduced-motion:reduce){.hero *{animation:none!important}}
+.featured{margin-top:50px;padding:40px 0;background:var(--card);border:3px solid var(--ink);border-radius:var(--r);box-shadow:0 6px 0 var(--ink);position:relative;text-align:center}
+.featured h2{display:block;margin:0 0 28px;padding:0 20px;font:800 clamp(22px,3.2vw,32px)/1.2 var(--display);letter-spacing:-.03em;text-transform:none;background:none;border:0;border-radius:0;box-shadow:none}
+.tags,.shelf{display:flex;overflow-x:auto;scrollbar-width:none}
+.tags::-webkit-scrollbar,.shelf::-webkit-scrollbar{display:none}
+.tags{gap:10px;padding:2px 20px 6px;margin-bottom:30px}
+.tag{flex:none;height:36px;padding:0 16px;font:700 12px var(--body);color:var(--ink);background:#fff;border-radius:999px}
+.tag[aria-pressed=true]{background:var(--lime)}
+.shelf{gap:20px;margin:0;padding:2px 20px 10px;list-style:none;scroll-snap-type:x mandatory;scroll-padding:0 20px;text-align:left}
+.item{flex:none;width:208px;scroll-snap-align:start;padding:10px 10px 14px;background:var(--c);border:3px solid var(--ink);border-radius:var(--r);box-shadow:0 5px 0 var(--ink)}
+.cover{position:relative}
+.cover-link{display:block;width:100%;aspect-ratio:1;padding:0;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--card);cursor:pointer}
+.cover-link img{display:block;width:100%;height:100%;object-fit:cover}
+.cover .item-play{position:absolute;top:calc(50% - 22px);left:calc(50% - 22px);width:44px;height:44px;padding:0;background:var(--lime);border-radius:50%}
+.cover .item-play:hover{transform:translateY(2px)}
+.wish{position:absolute;top:8px;right:8px;width:36px;height:36px;padding:0;background:var(--card);border-radius:50%}
+.wish[aria-pressed=true]{background:var(--pink)}
+.item .nb svg{width:18px;height:18px}
+.item-info{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px 4px 0}
+.item-name{max-width:100%;padding:0;font:800 14px var(--display);color:var(--ink);background:none;border:0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-by{font-size:14px;line-height:1.3;color:var(--muted)}
+.item-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-top:4px;font:700 14px var(--mono)}
+.item-price s{font-size:12px;color:var(--muted)}
+.item-dl{display:flex;align-items:center;gap:5px;font:700 11px var(--mono)}
+.item-dl svg{width:16px;height:16px}
+.shelf-nav{display:flex;justify-content:center;gap:12px;margin-top:24px}
+.shelf-nav .nb{width:52px;height:52px;padding:0;background:var(--purple);border-radius:50%}
+.nb .spin{animation:spin .8s linear infinite}
+.nb .eq rect{transform-origin:bottom;transform-box:fill-box;animation:eq .7s ease-in-out infinite alternate}
+.nb .eq rect:nth-child(2){animation-delay:-.45s}
+.nb .eq rect:nth-child(3){animation-delay:-.2s}
+@media (min-width:768px){.featured{text-align:left}.featured h2{padding:0 36px}.tags{flex-wrap:wrap;padding-left:36px;padding-right:36px}.shelf{padding-left:36px;padding-right:36px;scroll-padding:0 36px}.shelf-nav{position:absolute;top:30px;right:36px;margin:0}}
+@media (prefers-reduced-motion:reduce){.featured *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -231,14 +263,76 @@ function stop(){audio.pause();setState("play");}
 function go(d){i=(i+d+PACKS.length)%PACKS.length;show();stop();}
 play.onclick=()=>{
   if(state!=="play")return stop();
+  dispatchEvent(new CustomEvent("preview-start",{detail:audio}));
   audio.src=PACKS[i].audio;setState("loading");
   audio.play().catch(()=>{if(audio.paused)setState("play");});
 };
 audio.onplaying=()=>setState("playing");
+addEventListener("preview-start",e=>{if(e.detail!==audio&&state!=="play")stop();});
 audio.onended=audio.onerror=()=>setState("play");
 sec.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(Number(b.dataset.go)));
 $(".hero-view").onclick=()=>{stop();openSoon(PACKS[i].title,`The ${PACKS[i].title} pack page is still being built. You can play the preview for now, and check back soon for the full pack.`);};
 show();setState("play");
+})();
+</script>
+<script>
+(function(){
+const ITEMS=[
+{name:"Bersaing",img:"products/bersaing.png",audio:"products/bersaing-preview.mp3",price:"Rp99.000",was:"Rp150.000",downloads:128},
+{name:"Mutiara",img:"products/mutiara.png",audio:"products/mutiara-preview.mp3",price:"Rp79.000",was:"Rp120.000",downloads:0},
+{name:"Kewer - Kewer",img:"products/kewer-kewer.png",audio:"products/kewer-kewer-preview.mp3",price:"Rp99.000",downloads:0}
+];
+const TAGS=["Latest","Hip-Hop","RnB","Soul","Boom Bap","Trap","Techno","Tech-House","Amapiano","Pop"];
+const svg=(d,extra="")=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
+const ICON={
+play:svg('<path d="M7 4.5v15l13-7.5z" fill="currentColor"/>'),
+loading:svg('<path d="M21 12a9 9 0 0 0-9-9"/>','class="spin"'),
+playing:'<svg class="eq" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="4" height="16"/><rect x="10" y="4" width="4" height="16"/><rect x="17" y="4" width="4" height="16"/></svg>'
+};
+const sec=document.createElement("section");
+sec.className="featured";
+sec.innerHTML=`<h2>Featured products</h2>
+<div class="tags">${TAGS.map((t,n)=>`<button type="button" class="nb tag" aria-pressed="${n===0}">${t}</button>`).join("")}</div>
+<ul class="shelf">${ITEMS.map((p,n)=>`<li class="item" style="--c:${PAL[n%PAL.length]}">
+  <div class="cover">
+    <button type="button" class="cover-link" data-view="${n}" aria-label="View ${p.name}"><img src="${p.img}" alt="${p.name}" loading="lazy"></button>
+    <button type="button" class="nb item-play" data-play="${n}" aria-label="Play ${p.name} preview">${ICON.play}</button>
+    <button type="button" class="nb wish" aria-pressed="false" aria-label="Add ${p.name} to wishlist">${svg('<path d="M12 20l-7.5-7.4a5 5 0 1 1 7.5-6.6 5 5 0 1 1 8 6"/><path d="M16 19h6M19 16v6"/>')}</button>
+  </div>
+  <div class="item-info">
+    <button type="button" class="item-name" data-view="${n}">${p.name}</button>
+    <span class="item-by">RizWoow</span>
+    <span class="item-price">${p.was?`<s>${p.was}</s>`:""}<b>${p.price}</b></span>
+    <span class="item-dl" title="Downloads">${svg('<path d="M3 12h2M8 7v10M12 3v18M16 8v8M19 12h2"/>')}${p.downloads}</span>
+  </div>
+</li>`).join("")}</ul>
+<div class="shelf-nav">
+  <button type="button" class="nb" data-scroll="-320" aria-label="Previous products">${svg('<path d="M15 5l-7 7 7 7"/>')}</button>
+  <button type="button" class="nb" data-scroll="320" aria-label="Next products">${svg('<path d="M9 5l7 7-7 7"/>')}</button>
+</div>`;
+document.getElementById("apps").appendChild(sec);
+
+const all=q=>sec.querySelectorAll(q),audio=new Audio();
+let current=null;
+function mark(btn,s){
+  btn.innerHTML=ICON[s];
+  btn.setAttribute("aria-label",`${{play:"Play",loading:"Loading",playing:"Pause"}[s]} ${ITEMS[btn.dataset.play].name} preview`);
+}
+function stop(){audio.pause();if(current)mark(current,"play");current=null;}
+all("[data-play]").forEach(b=>b.onclick=()=>{
+  if(current===b)return stop();
+  stop();current=b;
+  dispatchEvent(new CustomEvent("preview-start",{detail:audio}));
+  audio.src=ITEMS[b.dataset.play].audio;mark(b,"loading");
+  audio.play().catch(()=>{if(current===b&&audio.paused)stop();});
+});
+audio.onplaying=()=>{if(current)mark(current,"playing");};
+audio.onended=audio.onerror=stop;
+addEventListener("preview-start",e=>{if(e.detail!==audio)stop();});
+all(".tag").forEach(t=>t.onclick=()=>all(".tag").forEach(o=>o.setAttribute("aria-pressed",o===t)));
+all(".wish").forEach(w=>w.onclick=()=>w.setAttribute("aria-pressed",w.getAttribute("aria-pressed")!=="true"));
+all("[data-scroll]").forEach(b=>b.onclick=()=>sec.querySelector(".shelf").scrollBy({left:Number(b.dataset.scroll),behavior:"smooth"}));
+all("[data-view]").forEach(b=>b.onclick=()=>{const p=ITEMS[b.dataset.view];stop();openSoon(p.name,`The ${p.name} pack page is still being built. You can play the preview for now, and check back soon for the full pack.`);});
 })();
 </script>
 </body>
