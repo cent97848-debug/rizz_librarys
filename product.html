@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>RizLibrary - Product</title>
-<script src="products-data.js?v=5"></script>
+<script src="products-data.js?v=6"></script>
 <script src="transition.js?v=3"></script>
 <style>
 :root{--bg:#dccffb;--card:#fbf8f1;--ink:#0b0b0c;--muted:#4a4560;--lime:#d6f542;--purple:#b79cf5;--pink:#ffb8e0;--r:18px;--display:"Unbounded","Lexend Giga","Archivo Black",system-ui,sans-serif;--body:"Plus Jakarta Sans","DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Space Mono",ui-monospace,Menlo,monospace}
@@ -124,6 +124,7 @@ footer{margin-top:56px;font:700 12px var(--mono);display:inline-block;background
 .p-wish[aria-pressed=true]{background:var(--pink)}
 .p-wish svg{width:24px;height:24px}
 .p-dl{height:60px;gap:10px;padding:0 26px;font:800 14px var(--display);background:var(--purple);border-radius:999px}
+.p-dl{text-decoration:none}
 .p-dl svg{width:22px;height:22px}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 0;padding:0;list-style:none}
 .chip{display:inline-flex;align-items:center;gap:7px;padding:5px 14px 5px 10px;font:700 12px var(--mono);background:var(--card);border:3px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink)}
@@ -204,6 +205,7 @@ const ICON={
   wave:svg('<path d="M3 12h2M8 7v10M12 3v18M16 8v8M19 12h2"/>'),
   flame:svg('<path d="M12 3c.8 3.2 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-1.9.9-3.2 2-4.2.1 1.6.9 2.3 1.9 2.3C11.4 8.5 11 6 12 3z"/>'),
   check:svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  dl:svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),
   cart:svg('<path d="M3 4h2.5l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>'),
   heart:svg('<path d="M12 20l-7.5-7.4a5 5 0 1 1 7.5-6.6 5 5 0 1 1 8 6"/><path d="M16 19h6M19 16v6"/>')
 };
@@ -278,7 +280,9 @@ if(!product){
       <p class="price" aria-label="Price">${product.was?`<s>${esc(product.was)}</s>`:""}<b>${esc(product.price)}</b>${product.was?`<em>Sale</em>`:""}</p>
       <div class="actions">
         <button type="button" class="nb p-play" data-title="${esc(product.name)}" data-src="${esc(product.audio)}"></button>
-        <button type="button" class="nb p-dl" aria-label="Buy ${esc(product.name)}">${ICON.cart}Buy</button>
+        ${product.download
+          ?`<a class="nb p-dl" href="${esc(product.download)}" download="${esc(product.name)} - Riz Rmx.zip" aria-label="Download ${esc(product.name)}">${ICON.dl}Download</a>`
+          :`<button type="button" class="nb p-dl" aria-label="Buy ${esc(product.name)}">${ICON.cart}Buy</button>`}
         <button type="button" class="nb p-wish" aria-pressed="false" aria-label="Add ${esc(product.name)} to wishlist">${ICON.heart}</button>
       </div>
       <ul class="chips">
