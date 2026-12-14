@@ -275,9 +275,7 @@ soon.onclick=e=>{if(e.target===soon){const b=soon.getBoundingClientRect();if(e.c
 <script>
 (function(){
 const PACKS=[
-{title:"Bersaing",sub:"Lana Rmx",img:"products/bersaing.png",audio:"products/bersaing-preview.mp3"},
-{title:"Mutiara",sub:"Mutiara - Ipank",img:"products/mutiara.png",audio:"products/mutiara-preview.mp3"},
-{title:"Kewer - Kewer",sub:"Color Bass",img:"products/kewer-kewer.png",audio:"products/kewer-kewer-preview.mp3"}
+{title:"Hipdut kw",sub:"Riz Rmx",img:"products/hipdut-kw.png",audio:"products/hipdut-kw-preview.mp3"}
 ];
 const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const ICON={
@@ -306,7 +304,7 @@ function setState(s){
   schedule();
 }
 // Slide otomatis tiap 5 detik, berhenti selama preview diputar
-function schedule(){clearTimeout(timer);if(state==="play"&&!calm)timer=setTimeout(()=>go(1),5000);}
+function schedule(){clearTimeout(timer);if(state==="play"&&!calm&&PACKS.length>1)timer=setTimeout(()=>go(1),5000);}
 function show(){
   const p=PACKS[i];
   $(".hero-img").src=p.img;$(".hero-img").alt=p.title;
@@ -326,15 +324,13 @@ addEventListener("preview-start",e=>{if(e.detail!==audio&&state!=="play")stop();
 audio.onended=audio.onerror=()=>setState("play");
 sec.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(Number(b.dataset.go)));
 $(".hero-view").onclick=()=>{stop();openSoon(PACKS[i].title,`The ${PACKS[i].title} pack page is still being built. You can play the preview for now, and check back soon for the full pack.`);};
+if(PACKS.length<2)$(".hero-nav").style.display="none";
 show();setState("play");
 })();
 </script>
 <script>
 (function(){
 const ITEMS=[
-{name:"Bersaing",img:"products/bersaing.png",audio:"products/bersaing-preview.mp3",price:"Rp99.000",was:"Rp150.000",downloads:128},
-{name:"Mutiara",img:"products/mutiara.png",audio:"products/mutiara-preview.mp3",price:"Rp79.000",was:"Rp120.000",downloads:0},
-{name:"Kewer - Kewer",img:"products/kewer-kewer.png",audio:"products/kewer-kewer-preview.mp3",price:"Rp99.000",downloads:0},
 {name:"Hipdut kw",img:"products/hipdut-kw.png",audio:"products/hipdut-kw-preview.mp3",price:"Rp49.000",downloads:0}
 ];
 const TAGS=["Latest","Hip-Hop","RnB","Soul","Boom Bap","Trap","Techno","Tech-House","Amapiano","Pop"];
