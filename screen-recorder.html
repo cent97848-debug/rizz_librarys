@@ -45,6 +45,13 @@ h2{display:inline-block;font:700 11px var(--display);letter-spacing:.06em;text-t
 .dl h3{font:700 17px/1.2 var(--display);letter-spacing:-.03em;margin:0 0 4px}
 .dl p{margin:0;color:var(--muted);font-size:13px}
 .dl code{font:700 12px var(--mono);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:1px 8px;word-break:break-all}
+.fh{display:block;font:700 11px var(--mono);margin:0 0 10px}
+.fh+.feat{margin-bottom:16px}
+.fh+.feat:last-child{margin-bottom:0}
+.android{flex:1 1 100%;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 16px;font-size:13px}
+.android b{display:block;font:700 11px var(--mono);margin:0 0 4px}
+.android ul{margin:0;padding-left:18px}
+.android li{margin:2px 0}
 .btn.xl{font-size:15px;padding:12px 22px;white-space:nowrap}
 .vids{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:20px}
 .vid{margin:0;min-width:0;background:var(--card);border:3px solid var(--ink);border-radius:var(--r);box-shadow:0 6px 0 var(--ink);padding:10px;transition:transform .12s,box-shadow .12s}
@@ -88,20 +95,33 @@ footer{margin-top:40px;font:700 12px var(--mono);display:inline-block;background
       <div>
         <svg class="appico" role="img" aria-label="Ikon Screen Recorder" viewBox="0 0 100 100"><use href="#i1"/></svg>
         <h1>Screen <mark>Recorder</mark></h1>
-        <p class="lede">Aplikasi untuk merekam layar HP dan menyimpannya sebagai video. Sekali tap langsung rekam, hasilnya siap ditonton atau dibagikan.</p>
-        <div class="chips"><span class="chip">Android APK</span><span class="chip">Screen Recorder</span><span class="chip">Ringan</span></div>
+        <p class="lede">LayKit adalah perekam layar Android yang sekaligus editor video. Rekam layar HP dengan suara, lalu potong, beri zoom otomatis, ganti background, tambah caption, dan export jadi MP4.</p>
+        <div class="chips"><span class="chip">Android APK</span><span class="chip">Perekam + Editor</span><span class="chip">Auto-zoom</span><span class="chip">Caption otomatis</span></div>
       </div>
 
       <div>
         <h2>Fitur</h2>
         <div class="panel">
+          <b class="fh">REKAM</b>
           <ul class="feat">
-            <li><i>✓</i><div><b>Rekam sekali tap</b><span>Mulai merekam layar tanpa ribet.</span></div></li>
-            <li><i>✓</i><div><b>Rekam dengan suara</b><span>Tambahkan suara dari mikrofon.</span></div></li>
-            <li><i>✓</i><div><b>Kualitas bisa diatur</b><span>Pilih resolusi dan kualitas video.</span></div></li>
-            <li><i>✓</i><div><b>Kontrol melayang</b><span>Jeda dan hentikan rekaman dari layar.</span></div></li>
+            <li><i>✓</i><div><b>Kontrol lengkap</b><span>Mulai, jeda, lanjut, stop, dengan hitung mundur 3-2-1.</span></div></li>
+            <li><i>✓</i><div><b>Audio internal + mikrofon</b><span>Suara dari app dan mic dicampur jadi satu.</span></div></li>
+            <li><i>✓</i><div><b>Resolusi dan FPS</b><span>720p, 1080p, atau asli; 30 atau 60 fps.</span></div></li>
+            <li><i>✓</i><div><b>HUD melayang</b><span>Bar kontrol di atas app mana pun, dan tidak ikut terekam.</span></div></li>
             <li><i>✓</i><div><b>Tersimpan otomatis</b><span>Hasil rekaman langsung masuk galeri.</span></div></li>
-            <li><i>✓</i><div><b>Ringan</b><span>Tidak membebani HP saat merekam.</span></div></li>
+          </ul>
+          <b class="fh">EDIT</b>
+          <ul class="feat">
+            <li><i>✓</i><div><b>Potong (trim)</b><span>Timeline dengan thumbnail dan playhead di tengah.</span></div></li>
+            <li><i>✓</i><div><b>Auto-zoom dari ketukan</b><span>Zoom mengikuti tempat kamu mengetuk, atau atur area zoom sendiri.</span></div></li>
+            <li><i>✓</i><div><b>Keyframe dan kurva zoom</b><span>Gerak kamera halus dengan preset kurva animasi.</span></div></li>
+            <li><i>✓</i><div><b>Kamera 3D dan kursor</b><span>Bingkai miring ala perspektif, plus kursor dan riak ketukan.</span></div></li>
+            <li><i>✓</i><div><b>Background</b><span>Gradient, warna, wallpaper, 18 foto bawaan, foto galeri, atau blur.</span></div></li>
+            <li><i>✓</i><div><b>Bingkai dan rasio</b><span>Padding, sudut membulat, bayangan; rasio 16:9, 9:16, 1:1, 4:5.</span></div></li>
+            <li><i>✓</i><div><b>Efek</b><span>Filter warna, vignette, dan glow.</span></div></li>
+            <li><i>✓</i><div><b>Caption otomatis</b><span>Dikenali di HP dengan Whisper, bisa diedit, simpan SRT.</span></div></li>
+            <li><i>✓</i><div><b>Audio tambahan</b><span>Tambah musik atau narasi, atur volume suara asli.</span></div></li>
+            <li><i>✓</i><div><b>Undo/redo dan export</b><span>Semua perubahan bisa dibatalkan, hasil di-export ke MP4.</span></div></li>
           </ul>
         </div>
       </div>
@@ -122,6 +142,14 @@ footer{margin-top:40px;font:700 12px var(--mono);display:inline-block;background
             <p>File APK untuk Android: <code>screen-recorder.apk</code></p>
           </div>
           <a class="btn lime xl" id="dl" href="screen-recorder.apk" download>Download APK</a>
+          <div class="android">
+            <b>Versi Android</b>
+            <ul>
+              <li>Bisa dipasang mulai <strong>Android 10</strong> (API 29).</li>
+              <li>Khusus HP <strong>arm64-v8a</strong> (64-bit); tidak bisa di HP 32-bit atau emulator x86.</li>
+              <li>Caption otomatis butuh internet sekali untuk unduh model, setelah itu offline.</li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
